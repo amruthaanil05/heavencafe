@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hearth & Bean | Artisan Neighborhood Cafe</title>
+  
+  <!-- Google Fonts: Playfair Display (Serif) & Plus Jakarta Sans (Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF7F2',
+            creamDark: '#F1EBE1',
+            espresso: '#2C1E18',
+            espressoLight: '#4A372E',
+            terracotta: '#C06C3E',
+            terracottaHover: '#A85A30',
+            sage: '#5E7162',
+            sageLight: '#E8EEEA',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+          },
+          boxShadow: {
+            'soft': '0 10px 30px -10px rgba(44, 30, 24, 0.08)',
+            'card': '0 4px 20px -2px rgba(44, 30, 24, 0.05)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Custom subtle scrollbar & animations */
+    body {
+      background-color: #FAF7F2;
+      color: #2C1E18;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .glass-nav {
+      background: rgba(250, 247, 242, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(44, 30, 24, 0.08);
+    }
+
+    .fade-in {
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hide scrollbar for horizontal pill filters on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Subtle map grid pattern */
+    .map-pattern {
+      background-color: #E8E2D6;
+      background-image: 
+        linear-gradient(rgba(94, 113, 98, 0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(94, 113, 98, 0.12) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-terracotta/20 selection:text-espresso overflow-x-hidden">
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-espresso text-cream px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 border border-terracotta/30">
+      <i data-lucide="check-circle-2" class="w-5 h-5 text-terracotta shrink-0"></i>
+      <span id="toast-message" class="text-sm font-medium">Action completed!</span>
+    </div>
+  </div>
+
+  <!-- ==================== STICKY NAVIGATION ==================== -->
+  <header class="sticky top-0 z-40 glass-nav transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        
+        <!-- Logo -->
+        <a href="#home" class="flex items-center gap-2.5 group">
+          <div class="w-10 h-10 rounded-full bg-espresso text-cream flex items-center justify-center group-hover:bg-terracotta transition-colors">
+            <i data-lucide="coffee" class="w-5 h-5"></i>
+          </div>
+          <div class="flex flex-col leading-none">
+            <span class="font-serif text-xl font-bold tracking-tight text-espresso">Hearth & Bean</span>
+            <span class="text-[10px] uppercase tracking-[0.2em] text-sage font-semibold mt-0.5">Est. 2019</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden lg:flex items-center gap-8 text-sm font-medium text-espressoLight">
+          <a href="#home" class="hover:text-terracotta transition-colors">Home</a>
+          <a href="#menu" class="hover:text-terracotta transition-colors">Menu</a>
+          <a href="#about" class="hover:text-terracotta transition-colors">About</a>
+          <a href="#events" class="hover:text-terracotta transition-colors">Events</a>
+          <a href="#location" class="hover:text-terracotta transition-colors">Location</a>
+          <a href="#contact" class="hover:text-terracotta transition-colors">Contact</a>
+        </nav>
+
+        <!-- Action Buttons -->
+        <div class="hidden sm:flex items-center gap-3">
+          <button onclick="openModal('reserve-modal')" class="px-4 py-2.5 rounded-full text-sm font-semibold text-espresso border border-espresso/20 hover:border-terracotta hover:text-terracotta transition-colors">
+            Reserve a Table
+          </button>
+          <button onclick="toggleCart(true)" class="relative px-5 py-2.5 rounded-full text-sm font-semibold bg-terracotta text-white hover:bg-terracottaHover transition-all shadow-sm flex items-center gap-2">
+            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+            <span>Order Online</span>
+            <span id="cart-badge" class="hidden absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-espresso text-cream text-[11px] font-bold flex items-center justify-center ring-2 ring-cream">0</span>
+          </button>
+        </div>
+
+        <!-- Mobile Menu & Cart Button -->
+        <div class="flex lg:hidden items-center gap-2">
+          <button onclick="toggleCart(true)" class="sm:hidden relative p-2.5 rounded-full bg-terracotta text-white">
+            <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+            <span id="cart-badge-mobile" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-espresso text-cream text-[10px] font-bold flex items-center justify-center">0</span>
+          </button>
+          <button onclick="toggleMobileMenu()" class="p-2.5 rounded-xl text-espresso hover:bg-creamDark transition-colors" aria-label="Toggle Menu">
+            <i id="mobile-menu-icon" data-lucide="menu" class="w-6 h-6"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Navigation -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-cream border-t border-espresso/10 px-4 pt-3 pb-6 space-y-2 shadow-lg">
+      <a href="#home" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-base font-medium text-espresso hover:bg-creamDark">Home</a>
+      <a href="#menu" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-base font-medium text-espresso hover:bg-creamDark">Menu</a>
+      <a href="#about" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-base font-medium text-espresso hover:bg-creamDark">About Us</a>
+      <a href="#events" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-base font-medium text-espresso hover:bg-creamDark">Events & News</a>
+      <a href="#location" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-base font-medium text-espresso hover:bg-creamDark">Location & Hours</a>
+      <a href="#contact" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-base font-medium text-espresso hover:bg-creamDark">Contact</a>
+      <div class="pt-3 flex flex-col gap-2">
+        <button onclick="toggleMobileMenu(); openModal('reserve-modal')" class="w-full py-3 rounded-full text-sm font-semibold text-espresso border border-espresso/20">Reserve a Table</button>
+        <button onclick="toggleMobileMenu(); toggleCart(true)" class="w-full py-3 rounded-full text-sm font-semibold bg-terracotta text-white">Order Online</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HERO SECTION ==================== -->
+  <section id="home" class="relative min-h-[82vh] flex items-center justify-center overflow-hidden">
+    <!-- Full-bleed Background Image -->
+    <img 
+      src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1920&q=85" 
+      onerror="this.src='https://placehold.co/1920x1080/2C1E18/FAF7F2?text=Hearth+%26+Bean+Cafe'"
+      alt="Warm botanical interior of Hearth & Bean cafe" 
+      class="absolute inset-0 w-full h-full object-cover object-center"
+    />
+    <!-- Warm Dark Overlay -->
+    <div class="absolute inset-0 bg-gradient-to-b from-espresso/65 via-espresso/50 to-espresso/75"></div>
+
+    <!-- Hero Content -->
+    <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 text-center text-cream py-20">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cream/15 backdrop-blur-md border border-cream/25 text-xs uppercase tracking-[0.2em] font-semibold mb-6">
+        <i data-lucide="leaf" class="w-3.5 h-3.5 text-sageLight"></i>
+        <span>Botanical Neighborhood Roastery</span>
+      </div>
+      
+      <h1 class="font-serif text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.1] mb-6">
+        Slow Mornings,<br class="hidden sm:block" /> Crafted Daily
+      </h1>
+      
+      <p class="text-base sm:text-lg lg:text-xl text-cream/90 max-w-2xl mx-auto font-light leading-relaxed mb-10">
+        Small-batch espresso, warm sourdough bakes, and sunlit corners filled with greenery. Gather around the hearth for coffee roasted with intention.
+      </p>
+      
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <a href="#menu" class="w-full sm:w-auto px-8 py-4 rounded-full bg-terracotta hover:bg-terracottaHover text-white font-semibold text-sm tracking-wide transition-all shadow-lg flex items-center justify-center gap-2">
+          <span>Explore Menu</span>
+          <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
+        </a>
+        <button onclick="openModal('reserve-modal')" class="w-full sm:w-auto px-8 py-4 rounded-full bg-cream/10 hover:bg-cream/20 backdrop-blur-md border border-cream/40 text-cream font-semibold text-sm tracking-wide transition-all">
+          Book a Table
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SIGNATURE OFFERINGS ==================== -->
+  <section class="py-20 bg-cream">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+        <div>
+          <span class="text-xs uppercase tracking-[0.2em] font-bold text-terracotta">Curated Favorites</span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-espresso mt-2">Signature Offerings</h2>
+        </div>
+        <p class="text-espressoLight max-w-md text-sm sm:text-base">
+          Crafted each morning using single-origin beans, ceremonial-grade teas, and organic stone-milled flour.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Card 1 -->
+        <div class="group bg-white rounded-3xl overflow-hidden shadow-card hover:shadow-soft transition-all duration-300 border border-espresso/5">
+          <div class="relative h-64 overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=800&q=80" onerror="this.src='https://placehold.co/800x600/FAF7F2/2C1E18?text=Cardamom+Cortado'" alt="House Cardamom Cortado" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+            <span class="absolute top-4 left-4 bg-espresso/85 text-cream text-xs font-semibold px-3 py-1 rounded-full backdrop-blur-sm">House Favorite</span>
+          </div>
+          <div class="p-6">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-serif text-xl font-bold text-espresso">Cardamom Honey Cortado</h3>
+              <span class="font-semibold text-terracotta">$5.25</span>
+            </div>
+            <p class="text-sm text-espressoLight leading-relaxed">Double ristretto infused with crushed green cardamom, wildflower honey, and velvety steamed oat or whole milk.</p>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="group bg-white rounded-3xl overflow-hidden shadow-card hover:shadow-soft transition-all duration-300 border border-espresso/5">
+          <div class="relative h-64 overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=800&q=80" onerror="this.src='https://placehold.co/800x600/FAF7F2/2C1E18?text=Matcha+Latte'" alt="Uji Ceremonial Matcha" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+            <span class="absolute top-4 left-4 bg-sage text-white text-xs font-semibold px-3 py-1 rounded-full">Vegan</span>
+          </div>
+          <div class="p-6">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-serif text-xl font-bold text-espresso">Uji Ceremonial Matcha</h3>
+              <span class="font-semibold text-terracotta">$6.00</span>
+            </div>
+            <p class="text-sm text-espressoLight leading-relaxed">Hand-whisked first-harvest Kyoto matcha served warm or over ice with a whisper of Madagascar vanilla bean.</p>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="group bg-white rounded-3xl overflow-hidden shadow-card hover:shadow-soft transition-all duration-300 border border-espresso/5">
+          <div class="relative h-64 overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80" onerror="this.src='https://placehold.co/800x600/FAF7F2/2C1E18?text=Sourdough+Tartine'" alt="Artisan Sourdough Tartine" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+            <span class="absolute top-4 left-4 bg-terracotta text-white text-xs font-semibold px-3 py-1 rounded-full">Baked Daily</span>
+          </div>
+          <div class="p-6">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-serif text-xl font-bold text-espresso">Fig & Ricotta Tartine</h3>
+              <span class="font-semibold text-terracotta">$13.50</span>
+            </div>
+            <p class="text-sm text-espressoLight leading-relaxed">Country sourdough grilled with olive oil, whipped herb ricotta, roasted black mission figs, thyme, and toasted pistachios.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== INTERACTIVE MENU ==================== -->
+  <section id="menu" class="py-20 bg-creamDark/60 border-y border-espresso/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="text-xs uppercase tracking-[0.2em] font-bold text-terracotta">Seasonal Provisions</span>
+        <h2 class="font-serif text-3xl sm:text-5xl font-bold text-espresso mt-2 mb-4">Our Menu</h2>
+        <p class="text-espressoLight text-sm sm:text-base">
+          Browse our daily offerings. Filter by dietary preference or add items directly to your pickup order.
+        </p>
+      </div>
+
+      <!-- Category Tabs -->
+      <div class="flex items-center justify-start sm:justify-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-6">
+        <button onclick="setMenuCategory('coffee')" data-cat="coffee" class="menu-tab px-5 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all bg-espresso text-cream shadow-sm">
+          Coffee & Espresso
+        </button>
+        <button onclick="setMenuCategory('tea')" data-cat="tea" class="menu-tab px-5 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all bg-white text-espressoLight hover:bg-cream border border-espresso/10">
+          Artisanal Tea & Matcha
+        </button>
+        <button onclick="setMenuCategory('bakery')" data-cat="bakery" class="menu-tab px-5 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all bg-white text-espressoLight hover:bg-cream border border-espresso/10">
+          Bakery & Pastries
+        </button>
+        <button onclick="setMenuCategory('brunch')" data-cat="brunch" class="menu-tab px-5 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all bg-white text-espressoLight hover:bg-cream border border-espresso/10">
+          All-Day Brunch
+        </button>
+      </div>
+
+      <!-- Dietary Filter Pills -->
+      <div class="flex flex-wrap items-center justify-center gap-2 mb-10">
+        <span class="text-xs font-semibold uppercase tracking-wider text-espressoLight/70 mr-1">Dietary:</span>
+        <button onclick="setDietaryFilter('all')" data-diet="all" class="diet-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-sage text-white transition-all">All</button>
+        <button onclick="setDietaryFilter('Vegan')" data-diet="Vegan" class="diet-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-sage border border-sage/30 hover:bg-sageLight transition-all">Vegan</button>
+        <button onclick="setDietaryFilter('Gluten-Free')" data-diet="Gluten-Free" class="diet-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-sage border border-sage/30 hover:bg-sageLight transition-all">Gluten-Free</button>
+        <button onclick="setDietaryFilter('Nut-Free')" data-diet="Nut-Free" class="diet-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-sage border border-sage/30 hover:bg-sageLight transition-all">Nut-Free</button>
+      </div>
+
+      <!-- Menu Items Grid (Rendered via JS) -->
+      <div id="menu-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- JS injects menu items here -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ABOUT US ==================== -->
+  <section id="about" class="py-24 bg-cream">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+        <!-- Image Collage -->
+        <div class="relative">
+          <div class="rounded-3xl overflow-hidden shadow-soft aspect-[4/5] max-w-md mx-auto lg:mx-0">
+            <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80" onerror="this.src='https://placehold.co/900x1100/2C1E18/FAF7F2?text=Pour+Over+Brewing'" alt="Barista pouring artisanal coffee" class="w-full h-full object-cover">
+          </div>
+          <div class="hidden sm:block absolute -bottom-8 -right-4 lg:right-6 bg-espresso text-cream p-6 rounded-3xl shadow-xl max-w-xs border border-terracotta/30">
+            <p class="font-serif italic text-lg leading-snug mb-2">
+              "A neighborhood cafe should feel like an extension of your own sunlit living room."
+            </p>
+            <p class="text-xs uppercase tracking-widest text-terracotta font-semibold">— Elena Vance & Marcus Thorne</p>
+          </div>
+        </div>
+
+        <!-- Narrative Content -->
+        <div>
+          <span class="text-xs uppercase tracking-[0.2em] font-bold text-terracotta">Our Story • Founded 2019</span>
+          <h2 class="font-serif text-3xl sm:text-5xl font-bold text-espresso mt-2 mb-6 leading-tight">
+            Rooted in Craft, Warmth & Community
+          </h2>
+          <p class="text-espressoLight leading-relaxed mb-4">
+            Hearth & Bean began in 2019 when longtime friends <strong>Elena Vance</strong> (a former pastry chef) and <strong>Marcus Thorne</strong> (a micro-lot coffee roaster) transformed a brick-and-timber corner storefront into a botanical sanctuary for slow mornings.
+          </p>
+          <p class="text-espressoLight leading-relaxed mb-8">
+            Inspired by the warmth of wood-fired hearths and the precision of third-wave coffee roasting, every detail—from our reclaimed oak tables to our direct-trade farm partnerships in Ethiopia and Colombia—is designed to honor the people behind every cup.
+          </p>
+
+          <!-- 3-Column Values Strip -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-6 border-t border-espresso/10">
+            <div class="bg-creamDark/70 p-5 rounded-2xl">
+              <div class="w-10 h-10 rounded-xl bg-sage/15 text-sage flex items-center justify-center mb-3">
+                <i data-lucide="sprout" class="w-5 h-5"></i>
+              </div>
+              <h4 class="font-serif font-bold text-espresso mb-1">Ethically Sourced</h4>
+              <p class="text-xs text-espressoLight leading-relaxed">100% direct-trade beans roasted weekly in small batches.</p>
+            </div>
+            <div class="bg-creamDark/70 p-5 rounded-2xl">
+              <div class="w-10 h-10 rounded-xl bg-terracotta/15 text-terracotta flex items-center justify-center mb-3">
+                <i data-lucide="croissant" class="w-5 h-5"></i>
+              </div>
+              <h4 class="font-serif font-bold text-espresso mb-1">Baked Fresh Daily</h4>
+              <p class="text-xs text-espressoLight leading-relaxed">Naturally leavened sourdough and laminated pastries every morning.</p>
+            </div>
+            <div class="bg-creamDark/70 p-5 rounded-2xl">
+              <div class="w-10 h-10 rounded-xl bg-sage/15 text-sage flex items-center justify-center mb-3">
+                <i data-lucide="recycle" class="w-5 h-5"></i>
+              </div>
+              <h4 class="font-serif font-bold text-espresso mb-1">Zero-Waste Goal</h4>
+              <p class="text-xs text-espressoLight leading-relaxed">Compostable cups, reusable glass jars, and local urban composting.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== EVENTS & NEWS ==================== -->
+  <section id="events" class="py-20 bg-espresso text-cream">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Latest News Banner -->
+      <div class="bg-terracotta/20 border border-terracotta/40 rounded-2xl px-5 py-3.5 mb-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="px-2.5 py-0.5 rounded-full bg-terracotta text-white text-[11px] font-bold uppercase tracking-wider shrink-0">Latest News</span>
+          <p class="text-sm text-cream/95">Our Winter Single-Origin Espresso Flight is now pouring daily through February!</p>
+        </div>
+        <a href="#menu" class="text-xs font-semibold uppercase tracking-wider text-terracotta hover:text-white underline underline-offset-4 shrink-0">View Menu</a>
+      </div>
+
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+        <div>
+          <span class="text-xs uppercase tracking-[0.2em] font-bold text-terracotta">Gather With Us</span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold mt-2">Upcoming Events</h2>
+        </div>
+        <p class="text-cream/70 text-sm max-w-md">
+          From intimate evening jazz to hands-on brewing workshops, reserve your spot around the hearth.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Event 1 -->
+        <div class="bg-espressoLight/40 border border-cream/10 rounded-3xl p-6 flex flex-col justify-between hover:border-terracotta/50 transition-colors">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-3 py-1 rounded-full bg-cream/10 text-xs font-semibold text-terracotta">FRI, JAN 15</span>
+              <span class="text-xs text-cream/60 flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i> 6:30 PM – 9:00 PM</span>
+            </div>
+            <h3 class="font-serif text-xl font-bold mb-2">Friday Acoustic Jazz</h3>
+            <p class="text-sm text-cream/75 leading-relaxed mb-6">Unwind with live upright bass and acoustic guitar while enjoying our evening decaf espresso martinis and charcuterie boards.</p>
+          </div>
+          <button onclick="openRsvp('Friday Acoustic Jazz', 'Fri, Jan 15 • 6:30 PM')" class="w-full py-2.5 rounded-full border border-cream/25 hover:bg-terracotta hover:border-terracotta text-sm font-semibold transition-all">
+            RSVP Now
+          </button>
+        </div>
+
+        <!-- Event 2 -->
+        <div class="bg-espressoLight/40 border border-cream/10 rounded-3xl p-6 flex flex-col justify-between hover:border-terracotta/50 transition-colors">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-3 py-1 rounded-full bg-cream/10 text-xs font-semibold text-terracotta">SAT, JAN 23</span>
+              <span class="text-xs text-cream/60 flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i> 2:00 PM – 4:00 PM</span>
+            </div>
+            <h3 class="font-serif text-xl font-bold mb-2">Latte Art Workshop</h3>
+            <p class="text-sm text-cream/75 leading-relaxed mb-6">Learn milk steaming, microfoam texture, and how to pour rosettas and tulips with our head roaster Marcus Thorne.</p>
+          </div>
+          <button onclick="openRsvp('Latte Art Workshop', 'Sat, Jan 23 • 2:00 PM')" class="w-full py-2.5 rounded-full border border-cream/25 hover:bg-terracotta hover:border-terracotta text-sm font-semibold transition-all">
+            RSVP Now
+          </button>
+        </div>
+
+        <!-- Event 3 -->
+        <div class="bg-espressoLight/40 border border-cream/10 rounded-3xl p-6 flex flex-col justify-between hover:border-terracotta/50 transition-colors">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-3 py-1 rounded-full bg-cream/10 text-xs font-semibold text-terracotta">SUN, JAN 31</span>
+              <span class="text-xs text-cream/60 flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i> 10:00 AM – 12:00 PM</span>
+            </div>
+            <h3 class="font-serif text-xl font-bold mb-2">Seasonal Roast Launch</h3>
+            <p class="text-sm text-cream/75 leading-relaxed mb-6">Be the first to cup our new washed Ethiopian heirloom roast paired with complimentary mini cardamom buns.</p>
+          </div>
+          <button onclick="openRsvp('Seasonal Roast Launch', 'Sun, Jan 31 • 10:00 AM')" class="w-full py-2.5 rounded-full border border-cream/25 hover:bg-terracotta hover:border-terracotta text-sm font-semibold transition-all">
+            RSVP Now
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== LOCATION & HOURS ==================== -->
+  <section id="location" class="py-20 bg-cream">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
+        <!-- Info Card -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-8 shadow-card border border-espresso/5 flex flex-col justify-between">
+          <div>
+            <span class="text-xs uppercase tracking-[0.2em] font-bold text-terracotta">Visit Us</span>
+            <h2 class="font-serif text-3xl font-bold text-espresso mt-2 mb-6">Location & Hours</h2>
+            
+            <div class="flex items-start gap-3.5 mb-6">
+              <div class="w-10 h-10 rounded-xl bg-creamDark flex items-center justify-center text-terracotta shrink-0">
+                <i data-lucide="map-pin" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h4 class="font-semibold text-espresso">248 Linden Avenue</h4>
+                <p class="text-sm text-espressoLight">Botanical District, Portland, OR 97205</p>
+              </div>
+            </div>
+
+            <!-- Operating Hours Table -->
+            <div class="border-t border-espresso/10 pt-5 mb-6 space-y-2.5 text-sm">
+              <div class="flex justify-between">
+                <span class="text-espressoLight">Monday – Friday</span>
+                <span class="font-semibold text-espresso">7:00 AM – 6:00 PM</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-espressoLight">Saturday</span>
+                <span class="font-semibold text-espresso">8:00 AM – 7:00 PM</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-espressoLight">Sunday</span>
+                <span class="font-semibold text-espresso">8:00 AM – 5:00 PM</span>
+              </div>
+            </div>
+
+            <!-- Accessibility & Parking -->
+            <div class="bg-sageLight/70 rounded-2xl p-4 text-xs text-espressoLight space-y-1.5">
+              <p class="flex items-center gap-2"><i data-lucide="accessibility" class="w-4 h-4 text-sage shrink-0"></i> Step-free entrance & accessible patio seating.</p>
+              <p class="flex items-center gap-2"><i data-lucide="bike" class="w-4 h-4 text-sage shrink-0"></i> Covered bike racks & 2-hour street parking out front.</p>
+            </div>
+          </div>
+
+          <a href="https://maps.google.com/?q=Portland+OR" target="_blank" rel="noopener" class="mt-6 w-full py-3.5 rounded-full bg-espresso hover:bg-terracotta text-cream text-sm font-semibold transition-colors flex items-center justify-center gap-2">
+            <i data-lucide="navigation" class="w-4 h-4"></i>
+            <span>Get Directions</span>
+          </a>
+        </div>
+
+        <!-- Interactive Styled Map Frame -->
+        <div class="lg:col-span-7 relative rounded-3xl overflow-hidden shadow-card border border-espresso/10 min-h-[360px] map-pattern flex items-center justify-center">
+          <!-- Stylized SVG Streets -->
+          <svg class="absolute inset-0 w-full h-full opacity-60" viewBox="0 0 800 500" preserveAspectRatio="none">
+            <path d="M-20 180 Q 250 150 400 260 T 820 220" stroke="#FAF7F2" stroke-width="22" fill="none" />
+            <path d="M380 -20 L 420 520" stroke="#FAF7F2" stroke-width="18" fill="none" />
+            <path d="M120 -20 Q 180 280 80 520" stroke="#FAF7F2" stroke-width="10" fill="none" />
+            <path d="M620 -20 L 580 520" stroke="#FAF7F2" stroke-width="12" fill="none" />
+            <circle cx="400" cy="255" r="95" fill="#5E7162" fill-opacity="0.12" />
+            <text x="190" y="160" fill="#4A372E" font-size="13" font-weight="600" font-family="Plus Jakarta Sans">Linden Avenue</text>
+            <text x="435" y="120" fill="#4A372E" font-size="13" font-weight="600" font-family="Plus Jakarta Sans" transform="rotate(86 435 120)">Oak Street</text>
+          </svg>
+
+          <!-- Cafe Pin -->
+          <div class="relative z-10 flex flex-col items-center">
+            <div class="bg-espresso text-cream px-4 py-2 rounded-2xl shadow-xl mb-2 flex items-center gap-2 border border-terracotta/40">
+              <i data-lucide="coffee" class="w-4 h-4 text-terracotta"></i>
+              <span class="font-serif font-bold text-sm">Hearth & Bean</span>
+            </div>
+            <div class="w-5 h-5 rounded-full bg-terracotta ring-4 ring-terracotta/30 animate-pulse"></div>
+          </div>
+
+          <div class="absolute bottom-4 left-4 bg-white/90 backdrop-blur-sm px-3.5 py-2 rounded-xl text-xs font-medium text-espresso shadow-sm border border-espresso/10">
+            Open Today • Free Wi-Fi inside
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SOCIAL MEDIA (@hearthandbean) ==================== -->
+  <section class="py-20 bg-creamDark/50 border-t border-espresso/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+        <div>
+          <span class="text-xs uppercase tracking-[0.2em] font-bold text-terracotta">Follow Along</span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-espresso mt-1">@hearthandbean</h2>
+        </div>
+        <div class="flex items-center gap-3">
+          <a href="#" class="px-4 py-2 rounded-full bg-white border border-espresso/10 text-xs font-semibold text-espresso hover:border-terracotta hover:text-terracotta transition-colors flex items-center gap-1.5">
+            <i data-lucide="instagram" class="w-4 h-4"></i> Instagram
+          </a>
+          <a href="#" class="px-4 py-2 rounded-full bg-white border border-espresso/10 text-xs font-semibold text-espresso hover:border-terracotta hover:text-terracotta transition-colors flex items-center gap-1.5">
+            <i data-lucide="music-2" class="w-4 h-4"></i> TikTok
+          </a>
+          <a href="#" class="px-4 py-2 rounded-full bg-white border border-espresso/10 text-xs font-semibold text-espresso hover:border-terracotta hover:text-terracotta transition-colors flex items-center gap-1.5">
+            <i data-lucide="facebook" class="w-4 h-4"></i> Facebook
+          </a>
+        </div>
+      </div>
+
+      <!-- 6-Photo Visual Grid -->
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div class="group relative aspect-square rounded-2xl overflow-hidden bg-espresso/10">
+          <img src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=500&q=80" alt="Morning espresso pour" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+          <div class="absolute inset-0 bg-espresso/70 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center p-3 text-center text-cream">
+            <span class="flex items-center gap-1 text-xs font-semibold mb-1"><i data-lucide="heart" class="w-3.5 h-3.5 fill-terracotta text-terracotta"></i> 428</span>
+            <p class="text-[11px] leading-tight">First pour of the morning.</p>
+          </div>
+        </div>
+        <div class="group relative aspect-square rounded-2xl overflow-hidden bg-espresso/10">
+          <img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=500&q=80" alt="Fresh croissants" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+          <div class="absolute inset-0 bg-espresso/70 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center p-3 text-center text-cream">
+            <span class="flex items-center gap-1 text-xs font-semibold mb-1"><i data-lucide="heart" class="w-3.5 h-3.5 fill-terracotta text-terracotta"></i> 612</span>
+            <p class="text-[11px] leading-tight">Warm out of the oven at 7 AM.</p>
+          </div>
+        </div>
+        <div class="group relative aspect-square rounded-2xl overflow-hidden bg-espresso/10">
+          <img src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=500&q=80" alt="Cafe botanical corner" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+          <div class="absolute inset-0 bg-espresso/70 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center p-3 text-center text-cream">
+            <span class="flex items-center gap-1 text-xs font-semibold mb-1"><i data-lucide="heart" class="w-3.5 h-3.5 fill-terracotta text-terracotta"></i> 389</span>
+            <p class="text-[11px] leading-tight">Our favorite sunny corner.</p>
+          </div>
+        </div>
+        <div class="group relative aspect-square rounded-2xl overflow-hidden bg-espresso/10">
+          <img src="https://images.unsplash.com/photo-1536256263959-770b48d82b0a?auto=format&fit=crop&w=500&q=80" alt="Iced matcha" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+          <div class="absolute inset-0 bg-espresso/70 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center p-3 text-center text-cream">
+            <span class="flex items-center gap-1 text-xs font-semibold mb-1"><i data-lucide="heart" class="w-3.5 h-3.5 fill-terracotta text-terracotta"></i> 504</span>
+            <p class="text-[11px] leading-tight">Ceremonial Uji matcha vibes.</p>
+          </div>
+        </div>
+        <div class="group relative aspect-square rounded-2xl overflow-hidden bg-espresso/10">
+          <img src="https://images.unsplash.com/photo-1482049016688-2d3e1b311543?auto=format&fit=crop&w=500&q=80" alt="Brunch plate" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+          <div class="absolute inset-0 bg-espresso/70 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center p-3 text-center text-cream">
+            <span class="flex items-center gap-1 text-xs font-semibold mb-1"><i data-lucide="heart" class="w-3.5 h-3.5 fill-terracotta text-terracotta"></i> 741</span>
+            <p class="text-[11px] leading-tight">Weekend brunch spread.</p>
+          </div>
+        </div>
+        <div class="group relative aspect-square rounded-2xl overflow-hidden bg-espresso/10">
+          <img src="https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=500&q=80" alt="Latte art close up" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+          <div class="absolute inset-0 bg-espresso/70 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center p-3 text-center text-cream">
+            <span class="flex items-center gap-1 text-xs font-semibold mb-1"><i data-lucide="heart" class="w-3.5 h-3.5 fill-terracotta text-terracotta"></i> 590</span>
+            <p class="text-[11px] leading-tight">Rosetta practice daily.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CONTACT & FEEDBACK ==================== -->
+  <section id="contact" class="py-20 bg-cream">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+        <!-- Contact Form -->
+        <div class="bg-white rounded-3xl p-8 shadow-card border border-espresso/5">
+          <span class="text-xs uppercase tracking-[0.2em] font-bold text-terracotta">Say Hello</span>
+          <h2 class="font-serif text-3xl font-bold text-espresso mt-1 mb-3">Get in Touch</h2>
+          <p class="text-sm text-espressoLight mb-6">Catering inquiries, private events, or just want to chat coffee? Drop us a note.</p>
+
+          <form onsubmit="handleContactSubmit(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-espresso mb-1.5">Your Name</label>
+                <input type="text" required placeholder="Alex Rivera" class="w-full px-4 py-2.5 rounded-xl bg-cream/60 border border-espresso/15 text-sm focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-espresso mb-1.5">Email Address</label>
+                <input type="email" required placeholder="alex@example.com" class="w-full px-4 py-2.5 rounded-xl bg-cream/60 border border-espresso/15 text-sm focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-espresso mb-1.5">Message</label>
+              <textarea rows="4" required placeholder="How can we help?" class="w-full px-4 py-2.5 rounded-xl bg-cream/60 border border-espresso/15 text-sm focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta resize-none"></textarea>
+            </div>
+            <button type="submit" class="w-full py-3.5 rounded-full bg-terracotta hover:bg-terracottaHover text-white font-semibold text-sm transition-colors shadow-sm">
+              Send Message
+            </button>
+          </form>
+
+          <div class="mt-6 pt-6 border-t border-espresso/10 flex flex-wrap gap-6 text-sm text-espressoLight">
+            <span class="flex items-center gap-2"><i data-lucide="phone" class="w-4 h-4 text-terracotta"></i> (503) 555-0194</span>
+            <span class="flex items-center gap-2"><i data-lucide="mail" class="w-4 h-4 text-terracotta"></i> hello@hearthandbean.com</span>
+          </div>
+        </div>
+
+        <!-- Customer Feedback Widget -->
+        <div class="bg-creamDark/70 rounded-3xl p-8 border border-espresso/10 flex flex-col justify-between">
+          <div>
+            <span class="text-xs uppercase tracking-[0.2em] font-bold text-sage">Community Love</span>
+            <h2 class="font-serif text-3xl font-bold text-espresso mt-1 mb-6">Share Your Experience</h2>
+            
+            <!-- Recent Mini Reviews -->
+            <div class="space-y-4 mb-6">
+              <div class="bg-white p-4 rounded-2xl shadow-sm">
+                <div class="flex items-center gap-1 text-terracotta mb-1.5">
+                  <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i><i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i><i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i><i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i><i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                </div>
+                <p class="text-sm text-espressoLight italic mb-2">"The Cardamom Cortado and warm sourdough tartine make this my favorite Sunday morning ritual."</p>
+                <span class="text-xs font-semibold text-espresso">— Priya K.</span>
+              </div>
+              <div class="bg-white p-4 rounded-2xl shadow-sm">
+                <div class="flex items-center gap-1 text-terracotta mb-1.5">
+                  <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i><i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i><i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i><i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i><i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                </div>
+                <p class="text-sm text-espressoLight italic mb-2">"Coziest lighting, lots of plants, and genuinely kind baristas who know their craft."</p>
+                <span class="text-xs font-semibold text-espresso">— Daniel M.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Review Form -->
+          <form onsubmit="handleFeedbackSubmit(event)" class="bg-white p-5 rounded-2xl border border-espresso/5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-espresso">Leave a quick note</span>
+              <div class="flex items-center gap-1" id="rating-stars">
+                <button type="button" onclick="setRating(1)" class="text-terracotta"><i data-lucide="star" class="w-4 h-4 fill-current"></i></button>
+                <button type="button" onclick="setRating(2)" class="text-terracotta"><i data-lucide="star" class="w-4 h-4 fill-current"></i></button>
+                <button type="button" onclick="setRating(3)" class="text-terracotta"><i data-lucide="star" class="w-4 h-4 fill-current"></i></button>
+                <button type="button" onclick="setRating(4)" class="text-terracotta"><i data-lucide="star" class="w-4 h-4 fill-current"></i></button>
+                <button type="button" onclick="setRating(5)" class="text-terracotta"><i data-lucide="star" class="w-4 h-4 fill-current"></i></button>
+              </div>
+            </div>
+            <input type="text" required placeholder="Tell us what you loved..." class="w-full px-3.5 py-2 rounded-xl bg-cream/60 border border-espresso/15 text-sm focus:outline-none focus:border-sage">
+            <button type="submit" class="w-full py-2.5 rounded-full bg-sage hover:bg-espresso text-white text-xs font-semibold uppercase tracking-wider transition-colors">
+              Submit Feedback
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== NEWSLETTER CTA ==================== -->
+  <section class="py-16 bg-terracotta text-cream">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+      <h2 class="font-serif text-3xl sm:text-4xl font-bold mb-3">Get seasonal menu drops & 10% off your first visit</h2>
+      <p class="text-cream/90 text-sm sm:text-base mb-8 max-w-xl mx-auto">Join our neighborhood table for early access to micro-lot roasts, baking workshops, and cozy updates.</p>
+      <form onsubmit="handleNewsletterSubmit(event)" class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+        <input type="email" required placeholder="Your email address" class="flex-1 px-5 py-3.5 rounded-full bg-white text-espresso placeholder-espressoLight/60 text-sm focus:outline-none focus:ring-2 focus:ring-espresso">
+        <button type="submit" class="px-7 py-3.5 rounded-full bg-espresso hover:bg-espressoLight text-cream font-semibold text-sm transition-colors shrink-0">
+          Subscribe
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-espresso text-cream/80 py-14 border-t border-cream/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-10 pb-10 border-b border-cream/10">
+        <div class="md:col-span-2">
+          <div class="flex items-center gap-2.5 mb-4">
+            <div class="w-9 h-9 rounded-full bg-terracotta text-white flex items-center justify-center">
+              <i data-lucide="coffee" class="w-4 h-4"></i>
+            </div>
+            <span class="font-serif text-xl font-bold text-cream">Hearth & Bean</span>
+          </div>
+          <p class="text-sm text-cream/65 max-w-sm leading-relaxed">
+            An artisan neighborhood cafe & roastery dedicated to slow mornings, direct-trade coffee, and warm sourdough bakes.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-serif font-bold text-cream mb-4">Explore</h4>
+          <ul class="space-y-2 text-sm">
+            <li><a href="#home" class="hover:text-terracotta transition-colors">Home</a></li>
+            <li><a href="#menu" class="hover:text-terracotta transition-colors">Menu</a></li>
+            <li><a href="#about" class="hover:text-terracotta transition-colors">About Us</a></li>
+            <li><a href="#events" class="hover:text-terracotta transition-colors">Events</a></li>
+            <li><a href="#location" class="hover:text-terracotta transition-colors">Location & Hours</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-serif font-bold text-cream mb-4">Hours</h4>
+          <ul class="space-y-2 text-sm text-cream/70">
+            <li>Mon–Fri: 7am – 6pm</li>
+            <li>Saturday: 8am – 7pm</li>
+            <li>Sunday: 8am – 5pm</li>
+            <li class="pt-2 text-terracotta">248 Linden Ave, Portland</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-cream/50">
+        <p>&copy; 2026 Hearth & Bean Cafe. All rights reserved.</p>
+        <div class="flex items-center gap-4">
+          <a href="#" class="hover:text-cream transition-colors">Privacy Policy</a>
+          <a href="#" class="hover:text-cream transition-colors">Accessibility</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== SLIDE-OVER ORDER CART DRAWER ==================== -->
+  <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="toggleCart(false)" class="absolute inset-0 bg-espresso/50 backdrop-blur-sm"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-cream shadow-2xl flex flex-col">
+      <div class="p-6 border-b border-espresso/10 flex items-center justify-between">
+        <div>
+          <h3 class="font-serif text-2xl font-bold text-espresso">Your Order</h3>
+          <p class="text-xs text-espressoLight">Ready for pickup in ~15 mins</p>
+        </div>
+        <button onclick="toggleCart(false)" class="p-2 rounded-full hover:bg-creamDark text-espresso">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-4">
+        <!-- JS renders cart items here -->
+      </div>
+
+      <div class="p-6 border-t border-espresso/10 bg-white">
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-sm font-medium text-espressoLight">Estimated Total</span>
+          <span id="cart-total" class="font-serif text-2xl font-bold text-espresso">$0.00</span>
+        </div>
+        <button onclick="checkoutOrder()" class="w-full py-3.5 rounded-full bg-terracotta hover:bg-terracottaHover text-white font-semibold text-sm transition-colors">
+          Place Pickup Order
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RESERVE A TABLE MODAL ==================== -->
+  <div id="reserve-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div onclick="closeModal('reserve-modal')" class="absolute inset-0 bg-espresso/60 backdrop-blur-sm"></div>
+    <div class="relative bg-cream rounded-3xl max-w-md w-full p-8 shadow-2xl border border-espresso/10 fade-in">
+      <button onclick="closeModal('reserve-modal')" class="absolute top-5 right-5 p-2 rounded-full hover:bg-creamDark text-espresso">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <span class="text-xs uppercase tracking-[0.2em] font-bold text-terracotta">Join Us</span>
+      <h3 class="font-serif text-2xl font-bold text-espresso mt-1 mb-5">Reserve a Table</h3>
+      <form onsubmit="handleReserveSubmit(event)" class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-espresso mb-1">Date</label>
+            <input type="date" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-espresso/15 text-sm focus:outline-none focus:border-terracotta">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-espresso mb-1">Time</label>
+            <select class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-espresso/15 text-sm focus:outline-none focus:border-terracotta">
+              <option>8:30 AM</option>
+              <option>10:00 AM</option>
+              <option>11:30 AM</option>
+              <option>2:00 PM</option>
+              <option>4:30 PM</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-espresso mb-1">Guests</label>
+          <select class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-espresso/15 text-sm focus:outline-none focus:border-terracotta">
+            <option>2 Guests</option>
+            <option>3 Guests</option>
+            <option>4 Guests</option>
+            <option>6 Guests (Community Table)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-espresso mb-1">Your Name</label>
+          <input type="text" required placeholder="Full name" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-espresso/15 text-sm focus:outline-none focus:border-terracotta">
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-full bg-terracotta hover:bg-terracottaHover text-white font-semibold text-sm transition-colors">
+          Confirm Reservation
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== EVENT RSVP MODAL ==================== -->
+  <div id="rsvp-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div onclick="closeModal('rsvp-modal')" class="absolute inset-0 bg-espresso/60 backdrop-blur-sm"></div>
+    <div class="relative bg-cream rounded-3xl max-w-md w-full p-8 shadow-2xl border border-espresso/10 fade-in">
+      <button onclick="closeModal('rsvp-modal')" class="absolute top-5 right-5 p-2 rounded-full hover:bg-creamDark text-espresso">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <span class="text-xs uppercase tracking-[0.2em] font-bold text-terracotta">Event RSVP</span>
+      <h3 id="rsvp-event-title" class="font-serif text-2xl font-bold text-espresso mt-1">Event Name</h3>
+      <p id="rsvp-event-time" class="text-xs text-espressoLight mb-5">Date & Time</p>
+      <form onsubmit="handleRsvpSubmit(event)" class="space-y-4">
+        <input type="text" required placeholder="Your Name" class="w-full px-4 py-2.5 rounded-xl bg-white border border-espresso/15 text-sm focus:outline-none focus:border-terracotta">
+        <input type="email" required placeholder="Email Address" class="w-full px-4 py-2.5 rounded-xl bg-white border border-espresso/15 text-sm focus:outline-none focus:border-terracotta">
+        <button type="submit" class="w-full py-3.5 rounded-full bg-espresso hover:bg-terracotta text-white font-semibold text-sm transition-colors">
+          Save My Spot
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // Menu Data
+    const menuData = [
+      // Coffee & Espresso
+      { id: 1, category: 'coffee', name: 'Cardamom Honey Cortado', price: 5.25, desc: 'Double ristretto, crushed green cardamom, wildflower honey, and velvety steamed milk.', tags: ['Gluten-Free', 'Nut-Free'] },
+      { id: 2, category: 'coffee', name: 'House Hearth Cold Brew', price: 4.95, desc: '18-hour slow-steeped Ethiopian single-origin served over crystal ice with orange peel.', tags: ['Vegan', 'Gluten-Free', 'Nut-Free'] },
+      { id: 3, category: 'coffee', name: 'Maple Brown Butter Latte', price: 6.00, desc: 'Espresso paired with Vermont maple syrup, toasted butter notes, and oat milk.', tags: ['Vegan', 'Gluten-Free'] },
+      { id: 4, category: 'coffee', name: 'Single-Origin Pour Over', price: 5.75, desc: 'Hand-poured V60 highlighting bright jasmine, bergamot, and stone fruit tasting notes.', tags: ['Vegan', 'Gluten-Free', 'Nut-Free'] },
+      
+      // Tea & Matcha
+      { id: 5, category: 'tea', name: 'Uji Ceremonial Matcha', price: 6.00, desc: 'First-harvest Kyoto matcha hand-whisked with vanilla bean and silky oat milk.', tags: ['Vegan', 'Gluten-Free', 'Nut-Free'] },
+      { id: 6, category: 'tea', name: 'Spiced Masala Chai', price: 5.50, desc: 'House-simmered Assam tea with ginger, cloves, cinnamon bark, and black pepper.', tags: ['Gluten-Free', 'Nut-Free'] },
+      { id: 7, category: 'tea', name: 'Rosehip Hibiscus Cooler', price: 4.75, desc: 'Crisp herbal infusion shaken with fresh lemon and local agave nectar.', tags: ['Vegan', 'Gluten-Free', 'Nut-Free'] },
+      { id: 8, category: 'tea', name: 'Smoky Earl Grey Fog', price: 5.25, desc: 'Bergamot black tea steeped with lavender blossoms and frothed milk.', tags: ['Gluten-Free', 'Nut-Free'] },
+      
+      // Bakery & Pastries
+      { id: 9, category: 'bakery', name: 'Brown Butter Croissant', price: 4.75, desc: '27-layer laminated French butter pastry baked to a crisp golden flake.', tags: ['Nut-Free'] },
+      { id: 10, category: 'bakery', name: 'Cardamom Morning Bun', price: 5.00, desc: 'Twisted brioche dough dusted with aromatic cardamom sugar and citrus zest.', tags: ['Nut-Free'] },
+      { id: 11, category: 'bakery', name: 'Lemon Poppyseed Loaf', price: 4.50, desc: 'Moist almond-flour loaf glazed with fresh Meyer lemon icing.', tags: ['Gluten-Free', 'Vegan'] },
+      { id: 12, category: 'bakery', name: 'Rosemary Sea Salt Focaccia', price: 5.50, desc: 'Olive-oil rich flatbread topped with garden rosemary and flaky Maldon salt.', tags: ['Vegan', 'Nut-Free'] },
+      
+      // All-Day Brunch
+      { id: 13, category: 'brunch', name: 'Fig & Ricotta Tartine', price: 13.50, desc: 'Grilled country sourdough, whipped herb ricotta, roasted figs, thyme, and pistachios.', tags: [] },
+      { id: 14, category: 'brunch', name: 'Avocado & Za’atar Toast', price: 12.50, desc: 'Smashed Hass avocado, pickled shallots, heirloom radish, and za’atar on seeded rye.', tags: ['Vegan', 'Nut-Free'] },
+      { id: 15, category: 'brunch', name: 'Herbed Mushroom Toast', price: 14.00, desc: 'Sautéed chanterelles and thyme over cashew cream on toasted gluten-free sourdough.', tags: ['Vegan', 'Gluten-Free'] },
+      { id: 16, category: 'brunch', name: 'Seasonal Chia Parfait', price: 9.50, desc: 'Coconut chia pudding layered with roasted berry compote and maple buckwheat granola.', tags: ['Vegan', 'Gluten-Free', 'Nut-Free'] },
+    ];
+
+    let currentCategory = 'coffee';
+    let currentDiet = 'all';
+    let cart = [];
+
+    // Render Menu Items
+    function renderMenu() {
+      const grid = document.getElementById('menu-grid');
+      const filtered = menuData.filter(item => {
+        const matchCat = item.category === currentCategory;
+        const matchDiet = currentDiet === 'all' || item.tags.includes(currentDiet);
+        return matchCat && matchDiet;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-espressoLight text-sm">No items match this dietary filter in this category.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => `
+        <div class="bg-white rounded-2xl p-5 shadow-card border border-espresso/5 flex flex-col justify-between gap-4 hover:border-terracotta/30 transition-all fade-in">
+          <div>
+            <div class="flex items-start justify-between gap-3 mb-1.5">
+              <h3 class="font-serif text-lg font-bold text-espresso">${item.name}</h3>
+              <span class="font-semibold text-terracotta shrink-0">$${item.price.toFixed(2)}</span>
+            </div>
+            <p class="text-sm text-espressoLight leading-relaxed mb-3">${item.desc}</p>
+            <div class="flex flex-wrap gap-1.5">
+              ${item.tags.map(tag => `<span class="px-2.5 py-0.5 rounded-full bg-sageLight text-sage text-[11px] font-semibold">${tag}</span>`).join('')}
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button onclick="addToCart(${item.id})" class="px-4 py-2 rounded-full bg-creamDark hover:bg-terracotta hover:text-white text-espresso text-xs font-semibold transition-colors flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add to Order
+            </button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function setMenuCategory(cat) {
+      currentCategory = cat;
+      document.querySelectorAll('.menu-tab').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'menu-tab px-5 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all bg-espresso text-cream shadow-sm';
+        } else {
+          btn.className = 'menu-tab px-5 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all bg-white text-espressoLight hover:bg-cream border border-espresso/10';
+        }
+      });
+      renderMenu();
+    }
+
+    function setDietaryFilter(diet) {
+      currentDiet = diet;
+      document.querySelectorAll('.diet-pill').forEach(btn => {
+        if (btn.dataset.diet === diet) {
+          btn.className = 'diet-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-sage text-white transition-all';
+        } else {
+          btn.className = 'diet-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-sage border border-sage/30 hover:bg-sageLight transition-all';
+        }
+      });
+      renderMenu();
+    }
+
+    // Cart Logic
+    function addToCart(id) {
+      const item = menuData.find(m => m.id === id);
+      const existing = cart.find(c => c.id === id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ ...item, qty: 1 });
+      }
+      updateCartUI();
+      showToast(`Added ${item.name} to order`);
+    }
+
+    function updateQty(id, delta) {
+      const existing = cart.find(c => c.id === id);
+      if (!existing) return;
+      existing.qty += delta;
+      if (existing.qty <= 0) {
+        cart = cart.filter(c => c.id !== id);
+      }
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
+      const totalPrice = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+
+      ['cart-badge', 'cart-badge-mobile'].forEach(id => {
+        const badge = document.getElementById(id);
+        if (totalQty > 0) {
+          badge.textContent = totalQty;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      });
+
+      document.getElementById('cart-total').textContent = `$${totalPrice.toFixed(2)}`;
+      const container = document.getElementById('cart-items');
+
+      if (cart.length === 0) {
+        container.innerHTML = `<div class="text-center py-12 text-espressoLight text-sm">Your order bag is empty.<br>Explore our menu to add fresh drinks & bakes.</div>`;
+        return;
+      }
+
+      container.innerHTML = cart.map(item => `
+        <div class="flex items-center justify-between bg-white p-4 rounded-2xl border border-espresso/5 shadow-sm">
+          <div>
+            <h4 class="font-semibold text-sm text-espresso">${item.name}</h4>
+            <span class="text-xs text-terracotta font-medium">$${(item.price * item.qty).toFixed(2)}</span>
+          </div>
+          <div class="flex items-center gap-2 bg-creamDark rounded-full px-2 py-1">
+            <button onclick="updateQty(${item.id}, -1)" class="w-6 h-6 rounded-full hover:bg-white flex items-center justify-center text-espresso font-bold text-sm">-</button>
+            <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
+            <button onclick="updateQty(${item.id}, 1)" class="w-6 h-6 rounded-full hover:bg-white flex items-center justify-center text-espresso font-bold text-sm">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleCart(open) {
+      const drawer = document.getElementById('cart-drawer');
+      if (open) {
+        drawer.classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+      } else {
+        drawer.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+      }
+    }
+
+    function checkoutOrder() {
+      if (cart.length === 0) {
+        showToast('Your order is empty!');
+        return;
+      }
+      cart = [];
+      updateCartUI();
+      toggleCart(false);
+      showToast('Pickup order received! See you in ~15 mins.');
+    }
+
+    // Mobile Menu
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('hidden');
+    }
+
+    // Modals
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function openRsvp(title, time) {
+      document.getElementById('rsvp-event-title').textContent = title;
+      document.getElementById('rsvp-event-time').textContent = time;
+      openModal('rsvp-modal');
+    }
+
+    // Form Handlers
+    function handleReserveSubmit(e) {
+      e.preventDefault();
+      closeModal('reserve-modal');
+      e.target.reset();
+      showToast('Table reserved! Confirmation sent.');
+    }
+
+    function handleRsvpSubmit(e) {
+      e.preventDefault();
+      closeModal('rsvp-modal');
+      e.target.reset();
+      showToast('RSVP confirmed! We look forward to seeing you.');
+    }
+
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      e.target.reset();
+      showToast('Message sent! We will reply shortly.');
+    }
+
+    function handleFeedbackSubmit(e) {
+      e.preventDefault();
+      e.target.reset();
+      showToast('Thank you for your kind feedback!');
+    }
+
+    function handleNewsletterSubmit(e) {
+      e.preventDefault();
+      e.target.reset();
+      showToast('Welcome! Check your inbox for 10% off.');
+    }
+
+    function setRating(stars) {
+      const buttons = document.querySelectorAll('#rating-stars button');
+      buttons.forEach((btn, idx) => {
+        btn.classList.toggle('opacity-30', idx >= stars);
+      });
+    }
+
+    // Toast Notification
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 3200);
+    }
+
+    // Init
+    window.onload = function() {
+      lucide.createIcons();
+      renderMenu();
+      updateCartUI();
+    };
+  </script>
+</body>
+</html>
